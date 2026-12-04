@@ -50,4 +50,24 @@ if git grep -inE "SecurityAgentPlugins|LaunchDaemons|authorizationdb|pam_|SACLoc
   exit 1
 fi
 
+echo "== zero third-party dependencies gate =="
+if grep -nE "\.package\(" Package.swift; then
+  echo "FATAL: third-party package dependency added (project invariant: zero dependencies)"
+  exit 1
+fi
+
+echo "== on-device gate (camera data and events never leave the Mac) =="
+if git grep -nE "URLSession|URLRequest|NWConnection|NWListener|CFSocket|Network\.framework|import Network" -- Sources 2>/dev/null; then
+  echo "FATAL: networking API in Sources; the only off-device path is the sandboxed codex exec compiler"
+  exit 1
+fi
+
+echo "== no stored credentials gate =="
+if git grep -nE "SecItemAdd|kSecClassGenericPassword|kSecClassInternetPassword" -- Sources 2>/dev/null; then
+  echo "FATAL: credential storage in Sources (Presence is not a login replacement)"
+  exit 1
+fi
+
+bash scripts/check-agent-text-budget.sh || { echo "FATAL: agent-text budget"; exit 1; }
+
 echo "VERIFY: ALL GATES GREEN"
