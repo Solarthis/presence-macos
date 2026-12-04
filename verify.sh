@@ -68,4 +68,6 @@ if git grep -nE "SecItemAdd|kSecClassGenericPassword|kSecClassInternetPassword" 
   exit 1
 fi
 
+bash scripts/check-agent-text-budget.sh || { echo "FATAL: agent-text budget"; exit 1; }
+
 echo "VERIFY: ALL GATES GREEN"
