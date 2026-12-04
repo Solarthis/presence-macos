@@ -1,5 +1,5 @@
 #!/bin/bash
-# Phase-0 environment assertions. Run on every session start; paste output into STATE.md.
+# Phase-0 environment assertions. Run on every session start.
 # HARD assertions exit 1 (stop and report — do not improvise around them). Soft ones warn.
 set -uo pipefail
 fail=0
